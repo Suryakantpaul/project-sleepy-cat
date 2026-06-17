@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleep Tracker | Comprehensive Sleep Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6A5ACD;
+            --primary-light: #9370DB;
+            --primary-dark: #483D8B;
+            --secondary: #4CAF50;
+            --secondary-light: #66BB6A;
+            --accent: #FFD700;
+            --accent-dark: #FFC000;
+            --danger: #FF5252;
+            --success: #4CAF50;
+            --info: #2196F3;
+            --dark: #2E2E3A;
+            --darker: #1A1A24;
+            --light: #F8F9FA;
+            --lighter: #FFFFFF;
+            --gray: #9E9E9E;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 15px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 25px rgba(0,0,0,0.2);
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(rgba(26, 26, 36, 0.9), rgba(26, 26, 36, 0.95)), 
+                        url('https://i.pinimg.com/originals/2f/35/d5/2f35d58d446e10c15472336b0e401cee.gif') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--lighter);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Background Elements */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: rgba(106, 90, 205, 0.3);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -3;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-20px) translateX(10px); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(106, 90, 205, 0.5); }
+            100% { box-shadow: 0 0 20px rgba(106, 90, 205, 0.8); }
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(10); opacity: 0; }
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes progressLoad {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(0.5); opacity: 0; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* Layout Components */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--lighter);
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            z-index: 10;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+            animation: progressLoad 3s ease-in-out;
+        }
+
+        .header-icons {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-icons i {
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .header-icons i:hover {
+            color: var(--accent);
+            transform: scale(1.2);
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary-dark), var(--darker));
+            color: var(--lighter);
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 14px;
+            position: relative;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            max-width: 800px;
+            margin: 30px auto;
+            border: 1px solid rgba(255,255,255,0.1);
+            transform-origin: top;
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none" stroke="%236A5ACD" stroke-width="0.5" stroke-opacity="0.05"><path d="M0 0 L100 100 M100 0 L0 100"/></svg>');
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 32px;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--lighter);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1 i {
+            color: var(--accent);
+            animation: float 4s ease-in-out infinite, pulse 2s infinite;
+        }
+
+        /* Form Elements */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+            animation: fadeIn 0.8s ease-out var(--delay) both;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--lighter);
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: var(--transition);
+            background-color: rgba(0,0,0,0.2);
+            color: var(--lighter);
+            box-shadow: var(--shadow-sm);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+        }
+
+        input::placeholder {
+            color: var(--gray);
+        }
+
+        /* Buttons */
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--lighter);
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            width: 100%;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.8s ease-out 0.4s both;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.6s ease;
+        }
+
+        button:hover::after {
+            left: 100%;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            padding: 12px 20px;
+            font-size: 16px;
+            color: var(--lighter);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px auto;
+            width: 100%;
+            max-width: 200px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(135deg, var(--secondary-light), var(--secondary));
+        }
+
+        /* Interactive Elements */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            background-color: var(--darker);
+            color: var(--lighter);
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px 12px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+            width: 150px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* FAQ Section */
+        .faq {
+            margin-top: 30px;
+            font-size: 14px;
+            animation: fadeIn 0.8s ease-out 0.6s both;
+        }
+
+        .faq h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--lighter);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .faq h2 i {
+            color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        .faq-item {
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .faq-item:hover {
+            background: rgba(0,0,0,0.2);
+            transform: translateX(5px);
+        }
+
+        .faq-question {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-question i {
+            transition: var(--transition);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            margin-top: 10px;
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        /* Social Icons */
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-icons a {
+            color: var(--lighter);
+            font-size: 18px;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .social-icons a:hover {
+            background: var(--primary);
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Animated Elements */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.4);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+        }
+
+        .floating-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--lighter);
+            padding: 12px 25px;
+            border-radius: 30px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .floating-message.show {
+            opacity: 1;
+            bottom: 30px;
+        }
+
+        .moon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, var(--accent), var(--accent-dark));
+            border-radius: 50%;
+            box-shadow: 0 0 30px var(--accent);
+            animation: float 6s ease-in-out infinite, pulse 3s infinite;
+            z-index: 100;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--darker);
+            font-size: 24px;
+        }
+
+        .moon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px var(--accent);
+            animation: float 6s ease-in-out infinite, pulse 1s infinite;
+        }
+
+        .sleep-cat {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background-image: url('https://i.gifer.com/origin/96/96df1b80a1cd5d3e8305f1e6ea6e8e2a_w200.gif');
+            background-size: cover;
+            background-position: center;
+            border-radius: 50%;
+            box-shadow: var(--shadow-lg);
+            animation: float 4s ease-in-out infinite, bounce 2s infinite;
+            cursor: pointer;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .sleep-cat:hover {
+            transform: scale(1.1);
+            animation: float 4s ease-in-out infinite, bounce 1s infinite;
+        }
+
+        .sleep-cat::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            animation: pulse 2s infinite;
+            pointer-events: none;
+        }
+
+        .cat-notification {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(135deg, var(--danger), #FF6B6B);
+            color: var(--lighter);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            animation: pulse 1.5s infinite, bounce 2s infinite;
+            z-index: 2;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+            border-radius: 3px;
+            width: 0;
+            transition: width 1s ease;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-left: 10px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Time Picker */
+        .time-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-picker select {
+            flex: 1;
+        }
+
+        /* Rating Stars */
+        .rating {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .rating i {
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .rating i.active {
+            color: var(--accent);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 20px;
+                backdrop-filter: blur(5px);
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            .moon, .sleep-cat {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .sleep-cat {
+                bottom: 80px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                font-size: 20px;
+                padding: 15px;
+            }
+            
+            .container {
+                padding: 15px;
+                margin: 15px 10px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            button, .back-btn {
+                padding: 12px;
+                font-size: 15px;
+            }
+        }
+
+        /* Special Effects */
+        .pulse-effect {
+            animation: pulse 2s infinite;
+        }
+
+        .shake-effect {
+            animation: shake 0.5s;
+        }
+
+        .rotate-effect {
+            animation: rotate 2s linear infinite;
+        }
+
+        /* Sleep Quality Visualization */
+        .sleep-quality {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .quality-bar {
+            height: 10px;
+            border-radius: 5px;
+            flex: 1;
+            margin: 0 2px;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quality-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="particles" id="particles"></div>
+    <div class="stars" id="stars"></div>
+    
+    <!-- Floating Elements -->
+    <div class="moon" id="moon" title="Click for moon magic!">🌙</div>
+    <div class="sleep-cat" id="sleepCat">
+        <div class="cat-notification">1</div>
+    </div>
+    
+    <!-- Floating Message -->
+    <div class="floating-message" id="floatingMessage"></div>
+    
+    <header>
+        Sleep Tracker & Wellness Guide
+        <div class="header-icons">
+            <i class="fas fa-bell" id="notifications"></i>
+            <i class="fas fa-user-circle" id="profile"></i>
+        </div>
+    </header>
+    
+    <div class="container">
+        <h1><i class="fas fa-moon"></i> Comprehensive Sleep Log</h1>
+        
+        <form id="sleepForm">
+            <div class="form-grid">
+                <div class="form-group" style="--delay: 0.1s">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" placeholder="Enter your age" min="13" max="120" required>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.15s">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                        <option value="prefer-not-to-say">Prefer not to say</option>
+                    </select>
+                </div>
+                
+                <div class="form-group tooltip" style="--delay: 0.2s">
+                    <label for="occupation">Occupation <span class="tooltiptext">E.g., Student, Developer, Healthcare Worker</span></label>
+                    <input type="text" id="occupation" name="occupation" placeholder="Your profession" required>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.25s">
+                    <label for="sleep-duration">Sleep Duration (hours)</label>
+                    <input type="number" id="sleep-duration" name="sleep-duration" placeholder="E.g., 7.5" step="0.1" min="0" max="24" required>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.3s">
+                    <label for="bedtime">Bedtime</label>
+                    <div class="time-picker">
+                        <select id="bedtime-hour" name="bedtime-hour" required>
+                            <option value="">Hour</option>
+                            <script>
+                                for (let i = 0; i < 24; i++) {
+                                    document.write(`<option value="${i}">${i.toString().padStart(2, '0')}</option>`);
+                                }
+                            </script>
+                        </select>
+                        <select id="bedtime-minute" name="bedtime-minute" required>
+                            <option value="">Min</option>
+                            <script>
+                                for (let i = 0; i < 60; i += 5) {
+                                    document.write(`<option value="${i}">${i.toString().padStart(2, '0')}</option>`);
+                                }
+                            </script>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.35s">
+                    <label for="wake-time">Wake Time</label>
+                    <div class="time-picker">
+                        <select id="wake-hour" name="wake-hour" required>
+                            <option value="">Hour</option>
+                            <script>
+                                for (let i = 0; i < 24; i++) {
+                                    document.write(`<option value="${i}">${i.toString().padStart(2, '0')}</option>`);
+                                }
+                            </script>
+                        </select>
+                        <select id="wake-minute" name="wake-minute" required>
+                            <option value="">Min</option>
+                            <script>
+                                for (let i = 0; i < 60; i += 5) {
+                                    document.write(`<option value="${i}">${i.toString().padStart(2, '0')}</option>`);
+                                }
+                            </script>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.4s">
+                    <label for="quality">Quality of Sleep</label>
+                    <div class="rating" id="sleep-quality-rating">
+                        <i class="fas fa-star" data-value="1"></i>
+                        <i class="fas fa-star" data-value="2"></i>
+                        <i class="fas fa-star" data-value="3"></i>
+                        <i class="fas fa-star" data-value="4"></i>
+                        <i class="fas fa-star" data-value="5"></i>
+                        <i class="fas fa-star" data-value="6"></i>
+                        <i class="fas fa-star" data-value="7"></i>
+                        <i class="fas fa-star" data-value="8"></i>
+                        <i class="fas fa-star" data-value="9"></i>
+                        <i class="fas fa-star" data-value="10"></i>
+                    </div>
+                    <input type="hidden" id="quality" name="quality" required>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.45s">
+                    <label for="activity">Physical Activity Level (0-100)</label>
+                    <input type="range" id="activity" name="activity" min="0" max="100" value="50" required>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="activity-bar"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.5s">
+                    <label for="stress">Stress Level (0-10)</label>
+                    <input type="range" id="stress" name="stress" min="0" max="10" value="5" required>
+                    <div class="sleep-quality">
+                        <div class="quality-bar" style="background-color: #4CAF50;"></div>
+                        <div class="quality-bar" style="background-color: #8BC34A;"></div>
+                        <div class="quality-bar" style="background-color: #CDDC39;"></div>
+                        <div class="quality-bar" style="background-color: #FFEB3B;"></div>
+                        <div class="quality-bar" style="background-color: #FFC107;"></div>
+                        <div class="quality-bar" style="background-color: #FF9800;"></div>
+                        <div class="quality-bar" style="background-color: #FF5722;"></div>
+                        <div class="quality-bar" style="background-color: #F44336;"></div>
+                        <div class="quality-bar" style="background-color: #E91E63;"></div>
+                        <div class="quality-bar" style="background-color: #9C27B0;"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.55s">
+                    <label for="bmi">BMI Category</label>
+                    <select id="bmi" name="bmi" required>
+                        <option value="">Select BMI category</option>
+                        <option value="underweight">Underweight (&lt;18.5)</option>
+                        <option value="normal">Normal (18.5-24.9)</option>
+                        <option value="overweight">Overweight (25-29.9)</option>
+                        <option value="obese">Obese (≥30)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="--delay: 0.6s">
+                    <label for="heart-rate">Heart Rate (bpm)</label>
+                    <input type="number" id="heart-rate" name="heart-rate" placeholder="e.g., 72" min="30" max="200" required>
+                </div>
+            </div>
+            
+            <div class="form-group" style="--delay: 0.65s">
+                <label for="blood-pressure">Blood Pressure</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="systolic" name="systolic" placeholder="Systolic (e.g., 120)" min="50" max="250" required>
+                    <span style="align-self: center;">/</span>
+                    <input type="number" id="diastolic" name="diastolic" placeholder="Diastolic (e.g., 80)" min="30" max="150" required>
+                </div>
+            </div>
+            
+            <div class="form-group" style="--delay: 0.7s">
+                <label for="steps">Daily Steps</label>
+                <input type="number" id="steps" name="steps" placeholder="e.g., 10000" min="0" max="50000" required>
+            </div>
+            
+            <div class="form-group" style="--delay: 0.75s">
+                <label for="sleep-environment">Sleep Environment Rating (1-10)</label>
+                <input type="range" id="sleep-environment" name="sleep-environment" min="1" max="10" value="5" required>
+                <div class="progress-container">
+                    <div class="progress-bar" id="environment-bar"></div>
+                </div>
+            </div>
+            
+            <div class="form-group" style="--delay: 0.8s">
+                <label for="disorder">Sleep Disorder</label>
+                <select id="disorder" name="disorder" required>
+                    <option value="">Select sleep disorder</option>
+                    <option value="none">None</option>
+                    <option value="insomnia">Insomnia</option>
+                    <option value="sleep-apnea">Sleep Apnea</option>
+                    <option value="narcolepsy">Narcolepsy</option>
+                    <option value="restless-leg-syndrome">Restless Leg Syndrome</option>
+                    <option value="parasomnia">Parasomnia</option>
+                    <option value="circadian-rhythm-disorders">Circadian Rhythm Disorders</option>
+                    <option value="bruxism">Bruxism</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="--delay: 0.85s">
+                <label for="sleep-aids">Sleep Aids Used</label>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;">
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="melatonin"> Melatonin
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="medication"> Medication
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="white-noise"> White Noise
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="eye-mask"> Eye Mask
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="earplugs"> Earplugs
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="weighted-blanket"> Weighted Blanket
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="aromatherapy"> Aromatherapy
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 5px;">
+                        <input type="checkbox" name="sleep-aids" value="none"> None
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group" style="--delay: 0.9s">
+                <label for="notes">Additional Notes</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="Any other observations about your sleep..."></textarea>
+            </div>
+            
+            <button type="submit" id="submitBtn">
+                <i class="fas fa-cloud-upload-alt"></i> Submit Sleep Data
+            </button>
+        </form>
+        
+        <div class="faq">
+            <h2><i class="fas fa-question-circle"></i> Sleep Tracking FAQ</h2>
+            <div class="faq-item">
+                <div class="faq-question">
+                    Why is tracking sleep important?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Sleep tracking helps identify patterns and potential issues in your sleep habits. Quality sleep is essential for physical health, mental clarity, emotional well-being, and overall productivity. By tracking your sleep, you can make informed adjustments to improve sleep quality and duration.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    How accurate is this sleep tracker?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    While this tracker provides comprehensive analysis based on your inputs, it's not a medical device. For clinical sleep assessments, consult a healthcare professional. This tool is designed to help you identify trends and patterns in your sleep habits over time.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    What's the ideal amount of sleep?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    Most adults need 7-9 hours of sleep per night, but individual needs vary. The quality of sleep is just as important as quantity. Our analysis considers both factors along with your personal metrics to provide personalized recommendations.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 Sleep Tracker & Wellness Guide | Helping you achieve better sleep</p>
+        <div class="social-icons">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random size between 2px and 6px
+                const size = Math.random() * 4 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random position
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Random animation duration
+                const duration = Math.random() * 20 + 10;
+                particle.style.animationDuration = `${duration}s`;
+                
+                // Random delay
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Create stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Random size between 1px and 3px
+                const size = Math.random() * 2 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // Random position
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // Random animation duration
+                const duration = Math.random() * 5 + 3;
+                star.style.setProperty('--duration', `${duration}s`);
+                
+                // Random delay
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Rating stars functionality
+        document.querySelectorAll('#sleep-quality-rating i').forEach(star => {
+            star.addEventListener('click', function() {
+                const value = this.getAttribute('data-value');
+                document.getElementById('quality').value = value;
+                
+                // Update star display
+                document.querySelectorAll('#sleep-quality-rating i').forEach((s, index) => {
+                    if (index < value) {
+                        s.classList.add('active');
+                    } else {
+                        s.classList.remove('active');
+                    }
+                });
+            });
+        });
+        
+        // Range input visual feedback
+        document.getElementById('activity').addEventListener('input', function() {
+            document.getElementById('activity-bar').style.width = `${this.value}%`;
+        });
+        
+        document.getElementById('stress').addEventListener('input', function() {
+            const value = this.value;
+            const bars = document.querySelectorAll('.quality-bar');
+            
+            bars.forEach((bar, index) => {
+                if (index < value) {
+                    bar.style.transform = 'scaleY(1.5)';
+                } else {
+                    bar.style.transform = 'scaleY(1)';
+                }
+            });
+        });
+        
+        document.getElementById('sleep-environment').addEventListener('input', function() {
+            document.getElementById('environment-bar').style.width = `${this.value * 10}%`;
+        });
+        
+        // FAQ toggle functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', function() {
+                const item = this.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+        
+        // Moon click effect
+        document.getElementById('moon').addEventListener('click', function() {
+            this.classList.add('pulse-effect');
+            setTimeout(() => {
+                this.classList.remove('pulse-effect');
+            }, 1000);
+            
+            showMessage("Moon magic activated! Sweet dreams await...");
+        });
+        
+        // Sleep cat click effect
+        document.getElementById('sleepCat').addEventListener('click', function() {
+            this.classList.add('shake-effect');
+            setTimeout(() => {
+                this.classList.remove('shake-effect');
+            }, 500);
+            
+            showMessage("Purr-fect sleep tips available in your profile!");
+        });
+        
+        // Show floating message
+        function showMessage(text) {
+            const message = document.getElementById('floatingMessage');
+            message.innerHTML = `<i class="fas fa-check-circle"></i> ${text}`;
+            message.classList.add('show');
+            
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Form submission
+        document.getElementById('sleepForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            submitBtn.disabled = true;
+            
+            // Simulate analysis
+            setTimeout(() => {
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> Analysis Complete!';
+                
+                // Create confetti effect
+                for (let i = 0; i < 50; i++) {
+                    createConfetti();
+                }
+                
+                showMessage("Sleep analysis complete! Check your dashboard for results.");
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Submit Sleep Data';
+                    submitBtn.disabled = false;
+                }, 2000);
+            }, 2000);
+        });
+        
+        // Create confetti effect
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'fixed';
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+            confetti.style.backgroundColor = getRandomColor();
+            confetti.style.borderRadius = '50%';
+            confetti.style.left = `${Math.random() * 100}%`;
+            confetti.style.top = '-10px';
+            confetti.style.zIndex = '1000';
+            confetti.style.animation = `confettiFall ${Math.random() * 3 + 2}s linear forwards`;
+            
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+                confetti.remove();
+            }, 5000);
+        }
+        
+        function getRandomColor() {
+            const colors = ['#6A5ACD', '#FFD700', '#4CAF50', '#2196F3', '#FF5252', '#9370DB'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // Ripple effect for buttons
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+        
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            createStars();
+            
+            // Set initial values for range inputs
+            document.getElementById('activity-bar').style.width = `${document.getElementById('activity').value}%`;
+            document.getElementById('environment-bar').style.width = `${document.getElementById('sleep-environment').value * 10}%`;
+        });
+    </script>
+</body>
+</html>

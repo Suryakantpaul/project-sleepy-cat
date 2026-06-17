@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprite Logo Redesign with Lemon</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #8cc63f, #007a33);
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo .text {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .logo .tagline {
+            font-size: 1.2rem;
+            color: #fff;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* Lemon Slice Styling */
+        .lemon-slice {
+            width: 150px;
+            height: 150px;
+            background-color: #ffde00; /* Lemon yellow */
+            border-radius: 50%;
+            position: absolute;
+            top: -80px;
+            left: -75px;
+            border: 5px solid #c0b300; /* Lemon peel color */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            transform: rotate(45deg);
+        }
+
+        /* Lemon Slice Interior (Lemon Segments) */
+        .lemon-segment {
+            width: 10px;
+            height: 50%;
+            background-color: #ffffff;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform-origin: center;
+            border-radius: 10px;
+        }
+
+        /* Positioning the lemon segments in the slice */
+        .lemon-segment:nth-child(1) { transform: rotate(0deg) translateX(60px); }
+        .lemon-segment:nth-child(2) { transform: rotate(45deg) translateX(60px); }
+        .lemon-segment:nth-child(3) { transform: rotate(90deg) translateX(60px); }
+        .lemon-segment:nth-child(4) { transform: rotate(135deg) translateX(60px); }
+        .lemon-segment:nth-child(5) { transform: rotate(180deg) translateX(60px); }
+        .lemon-segment:nth-child(6) { transform: rotate(225deg) translateX(60px); }
+        .lemon-segment:nth-child(7) { transform: rotate(270deg) translateX(60px); }
+        .lemon-segment:nth-child(8) { transform: rotate(315deg) translateX(60px); }
+
+        /* Floating Bubbles */
+        .bubble {
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            position: absolute;
+            animation: float 5s infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-30px);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">
+        <div class="text">Sprite</div>
+        <div class="tagline">Taste the Freshness</div>
+        <div class="lemon-slice">
+            <!-- Lemon Segments -->
+            <div class="lemon-segment"></div>
+            <div class="lemon-segment"></div>
+            <div class="lemon-segment"></div>
+            <div class="lemon-segment"></div>
+            <div class="lemon-segment"></div>
+            <div class="lemon-segment"></div>
+            <div class="lemon-segment"></div>
+            <div class="lemon-segment"></div>
+        </div>
+    </div>
+</body>
+</html>

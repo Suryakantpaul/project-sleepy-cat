@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SleepyCat - Sleep Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #5B21B6;
+            --primary-light: #8B5CF6;
+            --primary-dark: #4C1D95;
+            --secondary: #F59E0B;
+            --secondary-light: #FBBF24;
+            --dark: #1F2937;
+            --darker: #111827;
+            --light: #F3F4F6;
+            --lighter: #F9FAFB;
+            --gray: #9CA3AF;
+            --gray-light: #E5E7EB;
+            --success: #10B981;
+            --success-light: #34D399;
+            --danger: #EF4444;
+            --danger-light: #F87171;
+            --info: #3B82F6;
+            --white: #FFFFFF;
+            --black: #000000;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating Particles Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: rgba(139, 92, 246, 0.15);
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--white);
+            padding: 25px;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 10;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(91, 33, 182, 0.05) 0%, rgba(139, 92, 246, 0.03) 100%);
+            z-index: -1;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            animation: fadeInSlideRight 0.8s ease 0.2s both;
+        }
+
+        .profile img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-light);
+            box-shadow: 0 4px 12px rgba(91, 33, 182, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .profile img:hover {
+            transform: rotate(10deg) scale(1.1);
+            box-shadow: 0 6px 16px rgba(91, 33, 182, 0.4);
+        }
+
+        .profile-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .profile-info p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            color: var(--dark);
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInSlideRight 0.8s ease var(--delay) both;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(91, 33, 182, 0.1), transparent);
+            transition: all 0.6s ease;
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-item i {
+            width: 24px;
+            text-align: center;
+            margin-right: 12px;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(91, 33, 182, 0.1);
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .nav-item:hover i {
+            transform: scale(1.2);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: var(--white);
+            box-shadow: 0 8px 20px rgba(91, 33, 182, 0.3);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active i {
+            transform: scale(1.1);
+        }
+
+        .logout-btn {
+            margin-top: 30px;
+            padding: 12px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 500;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(91, 33, 182, 0.3);
+            animation: fadeInSlideRight 0.8s ease 0.8s both;
+        }
+
+        .logout-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+            transition: all 0.6s ease;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(91, 33, 182, 0.4);
+        }
+
+        .logout-btn:hover::after {
+            transform: translateX(100%);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            background-color: var(--light);
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .breadcrumb {
+            margin-bottom: 25px;
+            color: var(--gray);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: fadeIn 0.8s ease 0.2s both;
+        }
+
+        .breadcrumb i {
+            font-size: 12px;
+        }
+
+        /* Banner */
+        .banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInSlideUp 0.8s ease 0.3s both;
+            box-shadow: 0 8px 25px rgba(91, 33, 182, 0.3);
+            z-index: 1;
+        }
+
+        .banner::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: pulse 8s infinite alternate;
+        }
+
+        .banner::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            right: -30px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            animation: pulse 6s infinite alternate-reverse;
+        }
+
+        .banner h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .banner p {
+            font-size: 16px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            max-width: 70%;
+        }
+
+        .banner i {
+            font-size: 32px;
+            animation: float 3s ease-in-out infinite, glow 2s ease-in-out infinite alternate;
+        }
+
+        /* Metrics */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: fadeInSlideUp 0.5s ease var(--delay) both;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover::before {
+            height: 100%;
+            opacity: 0.1;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .metric-card h3 {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 10px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .metric-card p {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--primary);
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover p {
+            color: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .metric-card .trend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 8px;
+            font-size: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .trend.up {
+            color: var(--success);
+        }
+
+        .trend.down {
+            color: var(--danger);
+        }
+
+        /* Sleep Overview */
+        .sleep-overview {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInSlideUp 0.8s ease 0.4s both;
+            box-shadow: 0 8px 25px rgba(91, 33, 182, 0.3);
+            z-index: 1;
+        }
+
+        .sleep-overview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="0.5" stroke-opacity="0.1"><path d="M0 0 L100 100 M100 0 L0 100"/></svg>');
+            opacity: 0.1;
+        }
+
+        .sleep-overview h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sleep-overview h2 i {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .cycle-numbers {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cycle-number {
+            width: 60px;
+            height: 80px;
+            background-color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 24px;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: popIn 0.5s ease var(--delay) both;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cycle-number::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background: linear-gradient(0deg, var(--primary-light), transparent);
+            transition: all 0.3s ease;
+        }
+
+        .cycle-number:hover {
+            transform: translateY(-8px) rotate(2deg);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.2);
+            color: var(--primary-dark);
+        }
+
+        .cycle-number:hover::after {
+            height: 10px;
+        }
+
+        /* Sleep Patterns */
+        .sleep-patterns {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            animation: fadeInSlideUp 0.8s ease 0.5s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sleep-patterns::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(91, 33, 182, 0.05) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        .sleep-patterns h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sleep-patterns h2 i {
+            color: var(--primary);
+        }
+
+        .pattern-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .pattern-item:hover {
+            transform: translateX(10px);
+        }
+
+        .pattern-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            color: var(--white);
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(91, 33, 182, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .pattern-item:hover .pattern-icon {
+            transform: rotate(10deg) scale(1.1);
+            box-shadow: 0 10px 25px rgba(91, 33, 182, 0.4);
+        }
+
+        .pattern-info {
+            flex: 1;
+        }
+
+        .pattern-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--light);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 4px;
+            transition: width 1.5s ease, background 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pattern-item:hover .progress {
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+        }
+
+        /* Relaxation Summary */
+        .relaxation-summary {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            animation: fadeInSlideUp 0.8s ease 0.6s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .relaxation-summary::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--secondary-light));
+            animation: progressLoad 3s ease-in-out;
+        }
+
+        .relaxation-summary h3 {
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .relaxation-summary h3 i {
+            color: var(--secondary);
+            animation: pulse 2s infinite;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+        }
+
+        .summary-table th {
+            text-align: left;
+            padding-bottom: 10px;
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .summary-table td {
+            padding: 12px 0;
+            position: relative;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .summary-table tr:hover td {
+            transform: translateX(5px);
+            color: var(--primary);
+        }
+
+        .summary-table tr {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .summary-table tr:hover {
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .progress-yellow {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--secondary-light));
+            border-radius: 2px;
+            transition: width 1s ease;
+            z-index: 1;
+        }
+
+        /* Audio Player */
+        .audio-player {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            animation: fadeInSlideUp 0.8s ease 0.7s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .audio-player::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(91, 33, 182, 0.05) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        .audio-player h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-player h3 i {
+            color: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            position: relative;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(91, 33, 182, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .play-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(91, 33, 182, 0.4);
+        }
+
+        .play-btn:hover::after {
+            opacity: 1;
+            transform: scale(1.5);
+        }
+
+        .audio-info {
+            flex: 1;
+        }
+
+        .audio-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .audio-player:hover .audio-title {
+            color: var(--primary);
+        }
+
+        .audio-description {
+            font-size: 12px;
+            color: var(--gray);
+            transition: all 0.3s ease;
+        }
+
+        .audio-player:hover .audio-description {
+            color: var(--dark);
+        }
+
+        .progress-container {
+            height: 4px;
+            background-color: var(--light);
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .audio-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            width: 30%;
+            border-radius: 2px;
+            transition: width 0.3s ease, background 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .audio-player:hover .audio-progress {
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+        }
+
+        /* Sleepy Cat Animation */
+        .cat-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+
+        .cat-container:hover {
+            transform: translateY(-15px) rotate(5deg);
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+
+        .cat {
+            width: 80px;
+            height: 80px;
+            background-image: url('https://i.gifer.com/origin/96/96df1b80a1cd5d3e8305f1e6ea6e8e2a_w200.gif');
+            background-size: cover;
+            background-position: center;
+            border-radius: 50%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            animation: float 4s ease-in-out infinite, bounce 2s ease infinite;
+            position: relative;
+        }
+
+        .cat::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            animation: pulseGlow 2s ease infinite;
+            pointer-events: none;
+        }
+
+        .cat-notification {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(135deg, var(--danger), var(--danger-light));
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            animation: pulse 1.5s infinite, bounce 2s ease infinite;
+            z-index: 2;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-left: 10px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(91, 33, 182, 0.4);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            animation: pulse 2s infinite;
+        }
+
+        .menu-toggle:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 12px 30px rgba(91, 33, 182, 0.5);
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            background-color: var(--dark);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--dark) transparent transparent transparent;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary);
+            opacity: 0;
+            z-index: 999;
+            animation: confettiFall 5s linear forwards;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInSlideRight {
+            from { 
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInSlideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% { 
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            80% { 
+                opacity: 1;
+                transform: scale(1.1);
+            }
+            100% { 
+                transform: scale(1);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulseGlow {
+            0% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+            100% { opacity: 0.5; transform: scale(1); }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+            to { text-shadow: 0 0 15px rgba(255,255,255,0.8); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes progressLoad {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+
+        @keyframes confettiFall {
+            0% { 
+                transform: translateY(-100vh) rotate(0deg); 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(100vh) rotate(360deg); 
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatParticle {
+            from { transform: translateY(0) translateX(0); }
+            to { transform: translateY(-100vh) translateX(20px); }
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                height: 100vh;
+                top: 0;
+                left: 0;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+
+            .banner p {
+                max-width: 100%;
+            }
+
+            .cycle-numbers {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .banner h1 {
+                font-size: 22px;
+            }
+
+            .banner p {
+                font-size: 14px;
+            }
+
+            /* Adjust main content padding */
+            .main-content {
+                padding: 15px;
+            }
+            
+            /* Make metrics single column */
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+            
+            /* Adjust sleep overview */
+            .sleep-overview {
+                padding: 20px 15px;
+            }
+            
+            /* Make cycle numbers smaller */
+            .cycle-number {
+                width: 50px;
+                height: 70px;
+                font-size: 20px;
+            }
+            
+            /* Adjust pattern items */
+            .pattern-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .pattern-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            /* Adjust audio player */
+            .audio-player {
+                padding: 20px;
+            }
+            
+            .audio-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .play-btn {
+                margin-bottom: 15px;
+            }
+            
+            /* Adjust table layout */
+            .summary-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            
+            /* Make cat smaller on mobile */
+            .cat-container {
+                bottom: 15px;
+                right: 15px;
+            }
+            
+            .cat {
+                width: 60px;
+                height: 60px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+
+            .banner {
+                padding: 20px;
+            }
+
+            .metric-card {
+                padding: 15px;
+            }
+
+            /* Further adjustments for very small screens */
+            .banner {
+                padding: 15px;
+            }
+            
+            .banner h1 {
+                font-size: 18px;
+            }
+            
+            .sleep-patterns,
+            .relaxation-summary,
+            .audio-player {
+                padding: 15px;
+            }
+            
+            /* Adjust breadcrumb */
+            .breadcrumb {
+                font-size: 12px;
+            }
+            
+            /* Make sidebar slightly narrower on mobile */
+            .sidebar {
+                width: 260px;
+            }
+            
+            /* Adjust profile section */
+            .profile img {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .profile-info h2 {
+                font-size: 14px;
+            }
+            
+            /* Adjust nav items */
+            .nav-item {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+            
+            /* Make logout button smaller */
+            .logout-btn {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        /* Add touch-friendly hover states for mobile */
+        @media (hover: none) {
+            .nav-item:hover,
+            .metric-card:hover,
+            .cycle-number:hover,
+            .play-btn:hover,
+            .logout-btn:hover,
+            .pattern-item:hover {
+                transform: none !important;
+            }
+            
+            .nav-item:hover i,
+            .metric-card:hover p,
+            .pattern-item:hover .pattern-icon,
+            .pattern-item:hover .progress,
+            .audio-player:hover .audio-title,
+            .audio-player:hover .audio-description,
+            .audio-player:hover .audio-progress {
+                transform: none !important;
+                color: inherit !important;
+                background: inherit !important;
+            }
+            
+            .nav-item:hover::before,
+            .logout-btn:hover::after,
+            .metric-card:hover::before,
+            .cycle-number:hover::after,
+            .play-btn:hover::after {
+                animation: none !important;
+                opacity: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="profile">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Profile">
+            <div class="profile-info">
+                <h2>Kanye East</h2>
+                <p>k.east@student.io</p>
+            </div>
+        </div>
+        <nav>
+            <a href="dashboard.html" class="nav-item active" style="--delay: 0.3s">
+                <i class="fas fa-home"></i>
+                Home / Dashboard
+            </a>
+            <a href="sleep-analytics.html" class="nav-item" style="--delay: 0.4s">
+                <i class="fas fa-moon"></i>
+                Sleep Log
+            </a>
+            <a href="#" class="nav-item" style="--delay: 0.5s">
+                <i class="fas fa-chart-line"></i>
+                Sleep Analytics
+            </a>
+            <a href="#" class="nav-item" style="--delay: 0.6s">
+                <i class="fas fa-cloud-moon"></i>
+                Dreamscape
+            </a>
+            <a href="#" class="nav-item" style="--delay: 0.7s">
+                <i class="fas fa-cat"></i>
+                SleepyCat AI
+            </a>
+            <a href="#" class="nav-item" style="--delay: 0.8s">
+                <i class="fas fa-music"></i>
+                Audio Therapy
+            </a>
+        </nav>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="breadcrumb">
+            <i class="fas fa-home"></i>
+            Home / Dashboard
+        </div>
+
+        <!-- Banner -->
+        <div class="banner">
+            <h1>
+                <i class="fas fa-moon"></i>
+                Ready for a restful night, Kanye?
+            </h1>
+            <p>Your SleepyCat AI recommends 7.5 hours of sleep tonight based on your patterns!</p>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics">
+            <div class="metric-card" style="--delay: 0.3s">
+                <h3>Recommended Sleep</h3>
+                <p>7.5 Hours</p>
+                <div class="trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>12% better</span>
+                </div>
+            </div>
+            <div class="metric-card" style="--delay: 0.4s">
+                <h3>Sleep Efficiency</h3>
+                <p>85%</p>
+                <div class="trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>5% better</span>
+                </div>
+            </div>
+            <div class="metric-card" style="--delay: 0.5s">
+                <h3>Sleep Quality Score</h3>
+                <p>7.2</p>
+                <div class="trend down">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>3% lower</span>
+                </div>
+            </div>
+            <div class="metric-card" style="--delay: 0.6s">
+                <h3>Audio Therapy Used</h3>
+                <p>4/7 Days</p>
+                <div class="trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>25% more</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sleep Overview -->
+        <div class="sleep-overview">
+            <h2><i class="fas fa-chart-line"></i> Sleep Cycle Overview (Last 7 Days)</h2>
+            <div class="cycle-numbers">
+                <div class="cycle-number" style="--delay: 0.1s">7</div>
+                <div class="cycle-number" style="--delay: 0.2s">6</div>
+                <div class="cycle-number" style="--delay: 0.3s">7</div>
+                <div class="cycle-number" style="--delay: 0.4s">8</div>
+                <div class="cycle-number" style="--delay: 0.5s">7</div>
+                <div class="cycle-number" style="--delay: 0.6s">6</div>
+                <div class="cycle-number" style="--delay: 0.7s">5</div>
+            </div>
+        </div>
+
+        <!-- Sleep Patterns -->
+        <div class="sleep-patterns">
+            <h2><i class="fas fa-brain"></i> Sleep Patterns Analysis</h2>
+            <div class="pattern-item">
+                <div class="pattern-icon">
+                    <i class="fas fa-cloud-moon"></i>
+                </div>
+                <div class="pattern-info">
+                    <div class="pattern-header">
+                        <span>Dream-rich sleep (REM)</span>
+                        <span>22%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 22%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="pattern-item">
+                <div class="pattern-icon">
+                    <i class="fas fa-bed"></i>
+                </div>
+                <div class="pattern-info">
+                    <div class="pattern-header">
+                        <span>Deep sleep recovery</span>
+                        <span>52%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 52%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="pattern-item">
+                <div class="pattern-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="pattern-info">
+                    <div class="pattern-header">
+                        <span>Light sleep cycles</span>
+                        <span>16%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 16%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Relaxation Summary -->
+        <div class="relaxation-summary">
+            <h3><i class="fas fa-spa"></i> Relaxation Summary</h3>
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Total</th>
+                        <th>Daily goal</th>
+                        <th>Remain</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="summary-row">
+                        <td>Calm Audio Time</td>
+                        <td>10 mins</td>
+                        <td>15 mins</td>
+                        <td>5 mins</td>
+                        <td><div class="progress-yellow" style="width: 66%"></div></td>
+                    </tr>
+                    <tr class="summary-row">
+                        <td>Meditation Time</td>
+                        <td>20 mins</td>
+                        <td>30 mins</td>
+                        <td>10 mins</td>
+                        <td><div class="progress-yellow" style="width: 66%"></div></td>
+                    </tr>
+                    <tr class="summary-row">
+                        <td>Breathing Exercises</td>
+                        <td>5 mins</td>
+                        <td>10 mins</td>
+                        <td>5 mins</td>
+                        <td><div class="progress-yellow" style="width: 50%"></div></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Audio Player -->
+        <div class="audio-player">
+            <h3><i class="fas fa-music"></i> Recommended Audio Therapy</h3>
+            <p style="color: var(--gray); margin-bottom: 15px; font-size: 14px;">Personalized frequency based on your sleep patterns</p>
+            
+            <div class="audio-controls">
+                <button class="play-btn">
+                    <i class="fas fa-play"></i>
+                </button>
+                <div class="audio-info">
+                    <div class="audio-title">Delta Waves for Deep Sleep</div>
+                    <div class="audio-description">432Hz • 60 min • Recommended by SleepyCat AI</div>
+                    <div class="progress-container">
+                        <div class="audio-progress"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px; display: flex; align-items: center;">
+                <span style="font-size: 14px; color: var(--gray);">Enable SleepyCat AI:</span>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sleepy Cat Animation -->
+    <div class="cat-container" onclick="showCatMessage()">
+        <div class="cat-notification">1</div>
+        <div class="cat"></div>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="tooltip" id="tooltip"></div>
+
+    <!-- Mobile Menu Toggle -->
+    <div class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <script>
+        // Initialize animations and interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create floating particles
+            createParticles();
+            
+            // Animate progress bars
+            const progressBars = document.querySelectorAll('.progress, .progress-yellow, .audio-progress');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100);
+            });
+            
+            // Add hover effects to metric cards
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.querySelector('p').style.transform = 'scale(1.05)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.querySelector('p').style.transform = 'scale(1)';
+                });
+            });
+            
+            // Add tooltips to cycle numbers
+            const cycleNumbers = document.querySelectorAll('.cycle-number');
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            cycleNumbers.forEach((num, index) => {
+                num.addEventListener('mouseenter', (e) => {
+                    showTooltip(e.target, `${days[index]}: ${num.textContent} hours`);
+                });
+                num.addEventListener('mouseleave', hideTooltip);
+            });
+            
+            // Show welcome message with confetti
+            setTimeout(() => {
+                createConfetti();
+                showFloatingMessage("Welcome back, Kanye! Your SleepyCat AI has personalized recommendations for you tonight.");
+            }, 1500);
+            
+            // Add ripple effect to buttons
+            addRippleEffect();
+            
+            // Initialize the page with proper sidebar state
+            initSidebar();
+            
+            // Adjust for mobile on load
+            adjustForMobile();
+        });
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = window.innerWidth < 768 ? 15 : 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random size between 3px and 8px
+                const size = Math.random() * 5 + 3;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random position
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                // Random opacity
+                particle.style.opacity = Math.random() * 0.5 + 0.1;
+                
+                // Random animation duration
+                const duration = Math.random() * 20 + 10;
+                particle.style.animationDuration = `${duration}s`;
+                
+                // Random delay
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#5B21B6', '#8B5CF6', '#F59E0B', '#10B981', '#3B82F6', '#EF4444'];
+            const confettiCount = window.innerWidth < 768 ? 30 : 50;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Random color
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Random size
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                
+                // Random shape
+                if (Math.random() > 0.5) {
+                    confetti.style.borderRadius = '50%';
+                }
+                
+                // Random position
+                confetti.style.left = `${Math.random() * 100}%`;
+                
+                // Random animation duration
+                const duration = Math.random() * 3 + 2;
+                confetti.style.animationDuration = `${duration}s`;
+                
+                document.body.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, duration * 1000);
+            }
+        }
+
+        function showFloatingMessage(message) {
+            const floatingMsg = document.createElement('div');
+            floatingMsg.textContent = message;
+            floatingMsg.style.position = 'fixed';
+            floatingMsg.style.bottom = '20px';
+            floatingMsg.style.left = '50%';
+            floatingMsg.style.transform = 'translateX(-50%)';
+            floatingMsg.style.backgroundColor = 'rgba(91, 33, 182, 0.9)';
+            floatingMsg.style.color = 'white';
+            floatingMsg.style.padding = window.innerWidth < 768 ? '12px 20px' : '15px 25px';
+            floatingMsg.style.borderRadius = '30px';
+            floatingMsg.style.boxShadow = '0 8px 25px rgba(91, 33, 182, 0.4)';
+            floatingMsg.style.zIndex = '1000';
+            floatingMsg.style.animation = 'fadeInSlideUp 0.5s ease, fadeOut 0.5s ease 3s forwards';
+            floatingMsg.style.fontWeight = '500';
+            floatingMsg.style.fontSize = window.innerWidth < 768 ? '14px' : '16px';
+            floatingMsg.style.maxWidth = window.innerWidth < 768 ? '90%' : 'auto';
+            floatingMsg.style.textAlign = 'center';
+            floatingMsg.style.whiteSpace = window.innerWidth < 768 ? 'normal' : 'nowrap';
+            
+            document.body.appendChild(floatingMsg);
+            
+            setTimeout(() => {
+                floatingMsg.remove();
+            }, 3500);
+        }
+
+        function showTooltip(element, text) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.textContent = text;
+            tooltip.style.opacity = '1';
+            
+            const rect = element.getBoundingClientRect();
+            tooltip.style.left = `${rect.left + rect.width / 2}px`;
+            tooltip.style.top = `${rect.top - 40}px`;
+            tooltip.style.transform = 'translateX(-50%)';
+        }
+
+        function hideTooltip() {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.style.opacity = '0';
+        }
+
+        function addRippleEffect() {
+            const buttons = document.querySelectorAll('.play-btn, .logout-btn, .nav-item, .cycle-number');
+            
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const ripple = document.createElement('span');
+                    ripple.style.position = 'absolute';
+                    ripple.style.width = '5px';
+                    ripple.style.height = '5px';
+                    ripple.style.backgroundColor = 'rgba(255, 255, 255, 0.4)';
+                    ripple.style.borderRadius = '50%';
+                    ripple.style.transform = 'translate(-50%, -50%)';
+                    ripple.style.pointerEvents = 'none';
+                    ripple.style.left = `${x}px`;
+                    ripple.style.top = `${y}px`;
+                    ripple.style.animation = 'ripple 0.6s linear';
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+            
+            // Add ripple animation to styles
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes ripple {
+                    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+                    100% { transform: translate(-50%, -50%) scale(50); opacity: 0; }
+                }
+                @keyframes fadeOut {
+                    from { opacity: 1; transform: translateX(-50%) translateY(0); }
+                    to { opacity: 0; transform: translateX(-50%) translateY(20px); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function logout() {
+            // Add logout animation
+            document.body.style.opacity = '0';
+            createConfetti();
+            setTimeout(() => {
+                showFloatingMessage("You've been logged out successfully. Sweet dreams!");
+                // In a real app, this would redirect to login page
+            }, 500);
+        }
+
+        function showCatMessage() {
+            createConfetti();
+            showFloatingMessage("🐱 Meow! Your SleepyCat AI suggests trying the 'Ocean Waves' audio tonight for better sleep!");
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+            
+            // Add animation to menu toggle
+            const menuToggle = document.getElementById('menuToggle');
+            if (sidebar.classList.contains('active')) {
+                menuToggle.innerHTML = '<i class="fas fa-times"></i>';
+                menuToggle.style.transform = 'rotate(90deg)';
+            } else {
+                menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+                menuToggle.style.transform = 'rotate(0)';
+            }
+        }
+
+        // Audio player functionality
+        const playBtn = document.querySelector('.play-btn');
+        let isPlaying = false;
+        let audioInterval;
+        
+        playBtn.addEventListener('click', function() {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                // Simulate audio progress
+                const progress = document.querySelector('.audio-progress');
+                let width = 30;
+                clearInterval(audioInterval);
+                audioInterval = setInterval(() => {
+                    if (width >= 100) {
+                        clearInterval(audioInterval);
+                        isPlaying = false;
+                        playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                        progress.style.width = '30%';
+                    } else {
+                        width++;
+                        progress.style.width = width + '%';
+                    }
+                }, 100);
+            } else {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                clearInterval(audioInterval);
+            }
+        });
+
+        // Responsive sidebar toggle on window resize
+        window.addEventListener('resize', function() {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            
+            if (window.innerWidth > 992) {
+                sidebar.classList.remove('active');
+                menuToggle.style.display = 'none';
+            } else {
+                menuToggle.style.display = 'flex';
+            }
+            
+            // Adjust for mobile on resize
+            adjustForMobile();
+        });
+
+        // Initialize tooltips for summary table rows
+        const summaryRows = document.querySelectorAll('.summary-row');
+        summaryRows.forEach(row => {
+            row.addEventListener('mouseenter', (e) => {
+                const activity = row.querySelector('td').textContent;
+                const progress = row.querySelector('.progress-yellow').style.width;
+                showTooltip(row, `${activity}: ${progress} of goal completed`);
+            });
+            row.addEventListener('mouseleave', hideTooltip);
+        });
+
+        // Add click effect to pattern items
+        const patternItems = document.querySelectorAll('.pattern-item');
+        patternItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const type = this.querySelector('.pattern-header span').textContent;
+                showFloatingMessage(`Viewing detailed analysis for ${type}`);
+            });
+        });
+
+        // Switch toggle functionality
+        const switchToggle = document.querySelector('.switch input');
+        switchToggle.addEventListener('change', function() {
+            if (this.checked) {
+                showFloatingMessage("SleepyCat AI is now active and will optimize your sleep!");
+            } else {
+                showFloatingMessage("SleepyCat AI is now inactive. Your sleep won't be optimized.");
+            }
+        });
+
+        // Initialize the page with proper sidebar state
+        function initSidebar() {
+            const menuToggle = document.getElementById('menuToggle');
+            if (window.innerWidth <= 992) {
+                menuToggle.style.display = 'flex';
+            } else {
+                menuToggle.style.display = 'none';
+            }
+        }
+
+        // Better touch handling for mobile
+        document.addEventListener('touchstart', function() {}, {passive: true});
+
+        // Prevent zooming on double-tap
+        document.addEventListener('dblclick', function(e) {
+            e.preventDefault();
+        }, {passive: false});
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            
+            if (window.innerWidth <= 992 && 
+                !sidebar.contains(e.target) && 
+                !menuToggle.contains(e.target) &&
+                sidebar.classList.contains('active')) {
+                toggleSidebar();
+            }
+        });
+
+        // Better touch targets for mobile
+        function adjustForMobile() {
+            if (window.innerWidth <= 768) {
+                // Increase tap targets for mobile
+                const tappableElements = document.querySelectorAll('.nav-item, .metric-card, .cycle-number');
+                tappableElements.forEach(el => {
+                    el.style.minHeight = '44px';
+                });
+                
+                // Adjust tooltip position for mobile
+                const tooltip = document.getElementById('tooltip');
+                tooltip.style.fontSize = '14px';
+                tooltip.style.padding = '10px 15px';
+            }
+        }
+    </script>
+</body>
+</html>

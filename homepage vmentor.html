@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single Page Navigation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        .navbar {
+            background-color: #333;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+        .navbar a {
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .navbar a:hover {
+            background-color: #575757;
+        }
+        .content {
+            margin-top: 20px;
+            padding: 20px;
+            min-height: 200px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <a onclick="loadContent('home')">Home</a>
+        <a onclick="loadContent('about')">About</a>
+        <a onclick="loadContent('contact')">Contact</a>
+    </div>
+    
+    <div class="content" id="content">
+        <h2>Welcome to Home Page</h2>
+        <p>This is the home section.</p>
+    </div>
+
+    <script>
+        function loadContent(page) {
+            let content = document.getElementById("content");
+            
+            let pages = {
+                home: "<h2>Welcome to Home Page</h2><p>This is the home section.</p>",
+                about: "<h2>About Us</h2><p>This is the about section.</p>",
+                contact: "<h2>Contact Us</h2><p>This is the contact section.</p>"
+            };
+            
+            content.innerHTML = pages[page];
+        }
+    </script>
+</body>
+</html>
